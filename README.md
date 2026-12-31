@@ -2,16 +2,13 @@
 
 For 2021, the Sampson County landfill in North Carolina reported 8.4 Gg of methane to the EPA. A second equation in the same report gives 37.8 Gg. I used one year of TROPOMI satellite data to test which number fits better.
 
-**Result.** The data fit 37.8 Gg better. With the published method, the odds are about 7 to 1. When I use the full shape of the plume, they are more than 100 to 1. If the two rates are moved closer together, the published method can no longer separate them at about 13 and 28 Gg.
+**Result.** I reproduced the published estimate for 2021 (34 Gg; mine is 34.2). Then I added simulated plumes to real satellite data at 18 other places, to test how well the method can tell the two numbers apart. It picked the correct one in 75% of the trials. For Sampson, the data are about 7 times more likely with 37.8 Gg than with 8.4 Gg. But on its own, the estimate fits any rate from about 8 to 96 Gg. So 37.8 fits better, and the actual rate is still uncertain.
 
-[![The visual page, with a 3D view of the landfill and a satellite pass](docs/img/preview.png)](https://nasla-96.github.io/sampson-methane/visual/)
+**[Open the page](https://nasla-96.github.io/sampson-methane/)**, or see the [visual walkthrough](https://nasla-96.github.io/sampson-methane/visual/) with 3D views, maps and charts:
 
-There are two pages with the same data and results:
+[![The visual walkthrough, with a 3D view of the landfill and a satellite pass](docs/img/preview.png)](https://nasla-96.github.io/sampson-methane/visual/)
 
-- [Visual page](https://nasla-96.github.io/sampson-methane/visual/): 3D views, maps and charts
-- [Short page](https://nasla-96.github.io/sampson-methane/): the main result with less detail
-
-To view them on your computer, run `python -m http.server` and open `/docs/visual/` or `/docs/`.
+To view them on your computer, run `python -m http.server` and open `/docs/` or `/docs/visual/`.
 
 ## What is repeated and what is new
 
@@ -19,12 +16,13 @@ The satellite method is from [Balasus et al. (2025)](https://doi.org/10.1088/174
 
 The new part is a test with known answers. I added simulated plumes to real satellite data at 18 places with no reported source above 1 Gg/yr within 30 km. For 2019 to 2023, this gives 85 trials. I then estimated the rate in each trial.
 
-| | Flux box (published) | Plume shape |
+| | Flux box (published) | Plume shape (exploratory) |
 |---|---|---|
 | Spread with no plume added (1 sd) | 12.7 Gg | 6.7 Gg |
 | Between places / year to year | 10.9 / 6.9 Gg | 4.7 / 5.0 Gg |
 | Trials that pick the correct rate, 8.4 or 37.8 | 75% | 92% |
-| Odds for 37.8 over 8.4 Gg | 7 : 1 | > 100 : 1 |
+| Likelihood ratio, 37.8 over 8.4 Gg | 7 | > 100 |
+| Rates that fit the 2021 estimate on its own (95%) | 8–96 Gg | 26–77 Gg |
 
 ## Check it
 
@@ -45,7 +43,7 @@ Everything is public and needs no account. Scripts read only the byte ranges the
 | `02_winds.py hrrr`, `02_winds.py era5` | Hourly winds at Sampson and the comparison sites |
 | `03_reproduce.py` | Comparison with the published estimates |
 | `04_recovery.py` | The recovery experiment |
-| `05_evidence.py` | Odds, matched share, sensitivity |
+| `05_evidence.py` | Likelihood ratios, matched share, sensitivity |
 | `06_site_data.py` | Files both pages read |
 | `07_scene_data.py` | Elevation, aerial images, hourly winds and state outlines for the visual page |
 
@@ -55,7 +53,8 @@ The scripts were run on a 192-core machine and use up to 96 processes; lower the
 
 - **Winds.** The simulated plumes use ERA5 winds at 100 m, with speeds multiplied by 1.19 to match the HRRR mean. The estimates use HRRR winds.
 - **Wind direction.** HRRR stores winds relative to its own grid, which is turned 11.9° from true north at Sampson. My results match the published numbers when I use the winds as stored, so I kept them that way. With true north, the 2021 estimate changes from 34.2 to 32.6 Gg, and no year changes by more than 1.6 Gg (`data/reproduction.json`). The simulated plumes always use true north.
-- **Plume shape.** I added this method after I saw the flux box results. I have only used it on this landfill.
+- **Plume shape.** This method is exploratory. It fits a simulated plume similar to the ones added in the trials, so it may look better here than it would with real landfill plumes. I added it after I saw the flux box results, and I have only used it on this landfill.
+- **Range of rates.** The largest simulated plume was 60 Gg, so range limits above that are extrapolated.
 - **Number of places.** Errors at one place are similar every year, so I count 18 independent places, not 85.
 
 ## Data

@@ -82,22 +82,19 @@ function chart() {
 function verdict() {
   const R = E.readings[state.reading], { a, b } = state, l = ratio(R.observed, R.full, E.rates, a, b, df), odds = Math.max(l, 1 / l), w = l >= 1 ? b : a;
   const pc = Math.abs(a - b) < .05 ? .5 : correct(R.full, E.rates, a, b, sites), shown = odds > 100 ? 'more than 100 times' : `${odds < 10 ? odds.toFixed(1) : odds.toFixed(0)} times`;
-  $('vword').textContent = odds < TIE ? 'Too close to tell' : odds < 20 ? `${fmt(w)} Gg fits better` : `${fmt(w)} Gg fits much better`;
-  $('vtext').textContent = odds < TIE ? `One rate is only ${shown} more likely than the other. I count anything below 3 as a tie.`
-    : odds < 20 ? `The 2021 data are ${shown} more likely if the landfill emitted ${fmt(w)} Gg. This is some evidence, but not proof.`
-      : `The 2021 data are ${shown} more likely if the landfill emitted ${fmt(w)} Gg.`;
-  const c = R.cases['Main analysis'], pub = E.reproduction.runs.find(r => r.year === 2021 && r.variant === 'published');
-  const lowT = predict(R.full, E.rates, Math.min(a, b)).filter(v => v >= R.observed).length;
-  $('stats').innerHTML = `<div><b>${fmt(R.observed)} ± ${fmt(c.spread)} Gg</b><span>estimate for 2021. The ± is the spread of the trials with no plume added${state.reading === 'box' ? `. The published 95% interval is ${fmt(pub.lo, 0)}–${fmt(pub.hi, 0)}` : ''}</span></div>
-    <div><b>${Math.round(pc * 100)}%</b><span>of the trials pick the correct rate. Guessing would give 50%</span></div>
-    <div><b>${lowT} of ${R.full.length}</b><span>trials at the lower rate give a value as high as the real one</span></div>`;
+  const cr = R.cases['Main analysis'].consistent, pub0 = E.reproduction.published[2021];
+  $('vword').textContent = odds < TIE ? 'Too close to tell' : `${fmt(w)} Gg fits better`;
+  $('vtext').textContent = (odds < TIE ? `One rate is only ${shown} more likely than the other. I count anything below 3 as a tie.`
+    : `The 2021 data are ${shown} more likely with ${fmt(w)} Gg than with ${fmt(w === a ? b : a)} Gg. On its own, this estimate fits any rate from ${fmt(cr[0], 0)} to ${fmt(cr[1], 0)} Gg, so the actual rate is still uncertain.`)
+    + (state.reading === 'shape' ? ' This method is exploratory: it fits a plume similar to the ones I added in the trials, and I added it after I saw the flux box result.' : '');
+  $('stats').innerHTML = `<div><b>${fmt(R.observed)} Gg/yr</b><span>my estimate for 2021${state.reading === 'box' ? `. The published one is ${pub0[0]}, with a 95% interval of ${pub0[1]}–${pub0[2]}` : ' with this method'}</span></div><div><b>${fmt(R.cases['Main analysis'].spread)} Gg/yr</b><span>spread (1 sd) of the estimates at the test places with no plume added. This is a different error from the published interval</span></div><div><b>${Math.round(pc * 100)}%</b><span>of the trials pick the correct rate. Guessing would give 50%</span></div>`;
   return odds;
 }
 function sims() {
   const s = M.sites[state.bg], mix = q => s.back.map((v, i) => v == null || s.plume[i] == null ? null : v + q * s.plume[i]), box = state.reading === 'box';
   drawField($('simA'), mix(state.a), 6, box); drawField($('simB'), mix(state.b), 6, box); drawField($('simR'), M.real, 6, box);
   $('tagA').textContent = `${fmt(state.a)} Gg`; $('tagB').textContent = `${fmt(state.b)} Gg`;
-  $('bgText').textContent = `The simulated plumes are added to real 2021 data from ${s.lat.toFixed(2)}° N, ${(-s.lon).toFixed(2)}° W (${state.bg + 1} of ${M.sites.length}). The colors are the same as in the average map above.`;
+  $('bgText').textContent = `The simulated plumes are added to real 2021 data from ${s.lat.toFixed(2)}° N, ${(-s.lon).toFixed(2)}° W (${state.bg + 1} of ${M.sites.length}). Colors in all three maps go from −6 to +6 ppb.`;
 }
 function update() {
   $('ra').value = state.a; $('rb').value = state.b; $('oa').textContent = `${fmt(state.a)} Gg/yr`; $('ob').textContent = `${fmt(state.b)} Gg/yr`;
@@ -144,8 +141,8 @@ const gains = E.gains[2021], tie = r => { let a = E.low, b = E.high; const c = M
 $('found').innerHTML = [
   `<b>The flux box gives a value even where there is no landfill.</b> This error is about ±${fmt(box.parts.persistent, 0)} Gg between places and stays similar over the years. It also changes by about ±${fmt(box.parts.yearly, 0)} Gg from year to year. The published interval does not include an error that affects the whole map.`,
   `<b>The flux box finds about three quarters of the methane.</b> With the 2021 data at Sampson, it finds ${Math.round(gains[1] * 100)}–${Math.round(gains[0] * 100)}% of a known plume, depending on the wind data. One reason is that part of the plume lies outside the box, in the area used as background.`,
-  `<b>The plume shape gives a smaller error.</b> The spread drops from ${fmt(box.cases['Main analysis'].spread)} to ${fmt(shape.cases['Main analysis'].spread)} Gg. The two rates become a tie at about ${tie(shape)} Gg, instead of ${tie(box)} Gg.`].map(t => `<li>${t}</li>`).join('');
-const o = x => x > 100 ? '> 100 : 1' : `${fmt(x)} : 1`;
+  `<b>The plume shape gives a smaller error in these trials, but it is exploratory.</b> The spread drops from ${fmt(box.cases['Main analysis'].spread)} to ${fmt(shape.cases['Main analysis'].spread)} Gg. The two rates become a tie at about ${tie(shape)} Gg, instead of ${tie(box)} Gg.`].map(t => `<li>${t}</li>`).join('');
+const o = x => x > 100 ? '> 100' : fmt(x);
 const plain = {
   'Main analysis': 'Main result', '2021 scenes only': 'Use trials from 2021 only',
   'Every comparison site, no isolation rule': 'Use all 48 places, even near other sources',
@@ -156,8 +153,8 @@ const plain = {
 $('sens').innerHTML = `<div class="scroll"><table class="data"><tr><th>Choice</th><th class="num">Flux box</th><th class="num">Plume shape</th></tr>${Object.keys(box.cases).map(k => `<tr><td>${plain[k] ?? k}</td><td class="num">${o(box.cases[k].ratio)}</td><td class="num">${shape.cases[k] ? o(shape.cases[k].ratio) : 'not run'}</td></tr>`).join('')}</table></div>`;
 const cons = shape.cases['Main analysis'].consistent, cb = box.cases['Main analysis'].consistent;
 $('caveats').innerHTML = [
-  `This test compares two rates. It does not give a new emission estimate. On its own, the plume shape fits any rate in the range ${fmt(cons[0], 0)}–${fmt(cons[1], 0)} Gg, and the flux box fits ${fmt(cb[0], 0)}–${fmt(cb[1], 0)} Gg.`,
-  `I added the plume shape method after I saw the flux box results. I have only used it on this landfill, so it needs testing on others.`,
+  `This test compares two rates. It does not give a new emission estimate. On its own, the flux box estimate fits any rate from ${fmt(cb[0], 0)} to ${fmt(cb[1], 0)} Gg (95%), so even 8.4 Gg is just inside. The largest plume I simulated was ${E.rates.at(-1)} Gg, so the upper end is extrapolated. The plume shape fits ${fmt(cons[0], 0)} to ${fmt(cons[1], 0)} Gg.`,
+  `The plume shape method is exploratory. It fits a simulated plume similar to the ones I added in the trials, so it may look better here than it would with real landfill plumes. I also added it after I saw the flux box results, and I have only used it on this landfill.`,
   `The EPA inventory has about 35 Gg/yr of methane from manure in this area. It is spread out, so all the other sources together add only ${fmt(E.inventory_signal)} Gg to the flux box in my simulation. This assumes the inventory has them in the right places.`,
   `The simulated plume uses one wind for the whole map and a constant emission rate. It assumes the satellite sees methane equally well at all heights. I scaled the ERA5 wind speeds to match HRRR on average, so the trials do not include an error shared by both. The wind speed rows above test this.`,
   `The 85 trials come from only 18 places, and the errors at each place are similar every year. So I count 18 independent places, not 85.`].map(t => `<li>${t}</li>`).join('');
@@ -166,6 +163,6 @@ $('traceT').innerHTML = '<tr><th>Number</th><th>Comes from</th><th>Code</th><th>
   [`${fmt(box.observed)} Gg, 123 days`, 'TROPOMI+GOSAT satellite data and HRRR winds', ['scripts/01_tropomi.py', 'scripts/02_winds.py', 'landfill/oversample.py'], 'data/sampson_2021.npz'],
   ['Five-year comparison', 'The same method, compared with Figure 1 of Balasus et al.', ['scripts/03_reproduce.py'], 'data/reproduction.json'],
   ['The 85 trials', 'Simulated plumes added to real satellite data', ['landfill/plume.py', 'scripts/04_recovery.py'], 'data/evidence.json'],
-  ['Odds, correct trials and limits', 'Student t fitted to the trials', ['landfill/evidence.py', 'scripts/05_evidence.py', 'docs/js/evidence.js'], 'data/evidence.json'],
+  ['Likelihood ratios, correct trials and limits', 'Student t fitted to the trials', ['landfill/evidence.py', 'scripts/05_evidence.py', 'docs/js/evidence.js'], 'data/evidence.json'],
 ].map(([a, b, c, d]) => `<tr><td>${a}</td><td>${b}</td><td>${c.map(link).join('<br>')}</td><td>${link(d)}</td></tr>`).join('');
 document.body.dataset.ready = '1';

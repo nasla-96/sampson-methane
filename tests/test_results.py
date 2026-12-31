@@ -37,3 +37,12 @@ def test_evidence_ratio():
     x = E["sampson"]["2021"]["a"]
     assert ratio(x, full, E["rates"], E["low"], E["high"], df) == pytest.approx(E["readings"]["box"]["cases"]["Main analysis"]["ratio"])
     assert ratio(x, full, E["rates"], 20, 20, df) == pytest.approx(1)
+
+
+def test_text_matches_the_results():
+    c = json.loads((DATA / "evidence.json").read_text())["readings"]["box"]["cases"]["Main analysis"]
+    lo, hi = c["consistent"]
+    for f in ("README.md", "docs/index.html", "docs/visual/app.js"):
+        t = (DATA.parent / f).read_text()
+        for s in (f"in {c['correct']:.0%} of the trials", f"about {c['ratio']:.0f} times more likely", f"about {lo:.0f} to {hi:.0f} Gg"):
+            assert s in t, (f, s)
