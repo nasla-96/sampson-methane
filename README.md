@@ -2,7 +2,7 @@
 
 For 2021, the Sampson County landfill in North Carolina reported 8.4 Gg of methane to the EPA. A second equation in the same report gives 37.8 Gg. I used one year of TROPOMI satellite data to test which number fits better.
 
-**Result.** I reproduced the published estimate for 2021 (34 Gg; mine is 34.2). Then I added simulated plumes to real satellite data at 18 other places, to test how well the method can tell the two numbers apart. It picked the correct one in 75% of the trials. For Sampson, the satellite result was about seven times more likely under the higher estimate. Even so, both EPA estimates were compatible with the result given the variability I saw across comparison sites.
+**Result.** The analysis gives 34.2 Gg for 2021, which matches the published 34 Gg. Then I added simulated plumes to real satellite data at 18 other places, to test how well the method can tell the two numbers apart. It picked the correct one in 75% of the trials. For Sampson, the satellite result was about seven times more likely under the higher estimate. Even so, both EPA estimates were compatible with the result given the variability I saw across comparison sites.
 
 **[Open the page](https://nasla-96.github.io/sampson-methane/)**, or see the [visual walkthrough](https://nasla-96.github.io/sampson-methane/visual/) with 3D views, maps and charts:
 
@@ -52,7 +52,7 @@ The scripts were run on a 192-core machine and use up to 96 processes; lower the
 ## Main choices
 
 - **Winds.** The simulated plumes use ERA5 winds at 100 m, with speeds multiplied by 1.19 to match the HRRR mean. The estimates use HRRR winds.
-- **Wind direction.** HRRR stores winds relative to its own grid, which is turned 11.9° from true north at Sampson. My results match the published numbers when I use the winds as stored, so I kept them that way. With true north, the 2021 estimate changes from 34.2 to 32.6 Gg, and no year changes by more than 1.6 Gg (`data/reproduction.json`). The simulated plumes always use true north.
+- **Wind direction.** HRRR stores winds relative to its own grid, which is turned 11.9° from true north at Sampson. The analysis matches the published numbers when I use the winds as stored, so I kept them that way. With true north, the 2021 estimate changes from 34.2 to 32.6 Gg, and no year changes by more than 1.6 Gg (`data/reproduction.json`). The simulated plumes always use true north.
 - **Plume shape.** This method is exploratory. It fits a simulated plume similar to the ones added in the trials, so it may look better here than it would with real landfill plumes. I added it after I saw the flux box results, and I have only used it on this landfill.
 - **Range of rates.** The largest simulated plume was 60 Gg. Extending the fitted lines beyond that gives upper limits of 96 Gg (flux box) and 77 Gg (plume shape), but I did not test rates that high.
 - **Number of places.** Errors at one place are similar every year, so I count 18 independent places, not 85.

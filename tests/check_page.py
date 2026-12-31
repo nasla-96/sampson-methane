@@ -34,10 +34,13 @@ with sync_playwright() as p:
     print("start :", pg.inner_text("#vword"), "|", pg.inner_text("#vtext"))
     pg.click("#close"); pg.wait_for_function("document.getElementById('vword').textContent==='Too close to tell'", timeout=15000)
     print("closed:", pg.inner_text("#oa"), pg.inner_text("#ob"), pg.inner_text("#vtext"))
-    if shots: pg.click("#reset"); pg.locator("#test").screenshot(path=shots / "test.png")
+    if shots:
+        pg.click("#reset"); pg.add_style_tag(content=".topbar{position:static!important}")
+        for s in ("why", "trace"): pg.locator(f"#{s}").screenshot(path=shots / f"{s}.png")
+        pg.locator("#test").screenshot(path=shots / "test.png")
     pg.click("#reset"); pg.click("input[value=shape]"); print("shape :", pg.inner_text("#vword"), "|", pg.inner_text("#vtext"))
     pg.locator("circle").nth(20).hover(); assert pg.locator(".tip").count() == 1
-    pg.click("#shuffle"); pg.click("#play"); pg.wait_for_timeout(700); assert "of 123" in pg.inner_text("#avgTag"); pg.click("#play")
+    pg.locator("#map .pt").nth(3).click(); assert pg.locator("#chart circle[stroke]").count() in range(2, 12); pg.click("#play"); pg.wait_for_timeout(700); assert "of 123" in pg.inner_text("#avgTag"); pg.click("#play")
     if shots: pg.locator("#top .hero").screenshot(path=shots / "play.png")
     for w in (390, 768):
         pg.set_viewport_size(dict(width=w, height=844)); pg.wait_for_timeout(150)

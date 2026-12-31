@@ -1,4 +1,5 @@
 import { predict, moments, ratio, correct } from './evidence.js';
+import { drawCuts, places, trial } from './figures.js';
 import { drawField, scaleBar, marker, colour, Average, N } from './maps.js';
 
 const $ = id => document.getElementById(id);
@@ -10,7 +11,7 @@ const code = p => repo ? (p ? `${repo}/blob/main/${p}` : repo) : `../${p || 'REA
 const link = p => `<a href="${code(p)}">${p}</a>`;
 document.querySelectorAll('[data-repo]').forEach(a => { a.href = code(a.dataset.repo); });
 
-const [E, M, S] = await Promise.all(['data/evidence.json', 'data/maps.json', 'data/soundings.json'].map(load));
+const [E, M, S, ST] = await Promise.all(['data/evidence.json', 'data/maps.json', 'data/soundings.json', 'data/states.json'].map(load));
 
 /* ---------------------------------------------------- the observations, day by day */
 const aerial = new Image(); aerial.src = 'img/region.jpg'; await aerial.decode().catch(() => {});
@@ -60,12 +61,12 @@ const sites = E.where.map(w => w[0]), df = new Set(sites).size - 1;
 const zero = E.readings.box.full.map(f => f[0]), mean0 = moments(zero)[0];
 const offset = s => Math.abs(zero[E.where.findIndex(w => w[0] === s.site && w[1] === 2021)] - mean0);
 M.sites.sort((p, q) => offset(p) - offset(q));
-const state = { a: E.low, b: E.high, reading: 'box', bg: 0 };
+const state = { a: E.low, b: E.high, reading: 'box', site: M.sites[0].site };
 const X = [-35, 85]; let VB = 760; const sx = v => (v - X[0]) / (X[1] - X[0]) * VB;
 const TIE = 3;
 function dots(v, y0, dir, cls) {                                // dot plot: 2 Gg bins, stacked away from the axis
   const seen = {}, d = Math.min(9.4, VB / 60);
-  return v.map((x, i) => { const b = Math.round(x / 2), n = seen[b] = (seen[b] || 0) + 1; return `<circle data-i="${i}" data-c="${cls}" cx="${sx(b * 2).toFixed(1)}" cy="${y0 + dir * (n - .5) * d}" r="${(d * .46).toFixed(1)}" fill="var(--${cls})"/>`; }).join('');
+  return v.map((x, i) => { const b = Math.round(x / 2), n = seen[b] = (seen[b] || 0) + 1; return `<circle data-i="${i}" data-c="${cls}" cx="${sx(b * 2).toFixed(1)}" cy="${y0 + dir * (n - .5) * d}" r="${(d * .46).toFixed(1)}" fill="var(--${cls})"${sites[i] === state.site ? ' stroke="#15171a" stroke-width="2"' : ''}/>`; }).join('');
 }
 function chart() {
   VB = Math.max(300, Math.min(760, $('chart').clientWidth));
@@ -87,18 +88,12 @@ function verdict() {
   $('vtext').textContent = (odds < TIE ? `One rate is only ${shown} more likely than the other. I count anything below 3 as a tie.`
     : `The 2021 data are ${shown} more likely with ${fmt(w)} Gg than with ${fmt(w === a ? b : a)} Gg. On its own, this estimate fits any rate from ${fmt(cr[0], 0)} Gg up to ${E.rates.at(-1)} Gg, the largest I simulated, so the actual rate is still uncertain.`)
     + (state.reading === 'shape' ? ' This method is exploratory: it fits a plume similar to the ones I added in the trials, and I added it after I saw the flux box result.' : '');
-  $('stats').innerHTML = `<div><b>${fmt(R.observed)} Gg/yr</b><span>my estimate for 2021${state.reading === 'box' ? `. The published one is ${pub0[0]}, with a 95% interval of ${pub0[1]}–${pub0[2]}` : ' with this method'}</span></div><div><b>${fmt(R.cases['Main analysis'].spread)} Gg/yr</b><span>spread (1 sd) of the estimates at the test places with no plume added. This is a different error from the published interval</span></div><div><b>${Math.round(pc * 100)}%</b><span>of the trials pick the correct rate. Guessing would give 50%</span></div>`;
+  $('stats').innerHTML = `<div><b>${fmt(R.observed)} Gg/yr</b><span>estimate for 2021 ${state.reading === 'box' ? `from this analysis. The published one is ${pub0[0]}, with a 95% interval of ${pub0[1]}–${pub0[2]}` : 'with this method'}</span></div><div><b>${fmt(R.cases['Main analysis'].spread)} Gg/yr</b><span>spread (1 sd) of the estimates at the test places with no plume added. This is a different error from the published interval</span></div><div><b>${Math.round(pc * 100)}%</b><span>of the trials pick the correct rate. Guessing would give 50%</span></div>`;
   return odds;
-}
-function sims() {
-  const s = M.sites[state.bg], mix = q => s.back.map((v, i) => v == null || s.plume[i] == null ? null : v + q * s.plume[i]), box = state.reading === 'box';
-  drawField($('simA'), mix(state.a), 6, box); drawField($('simB'), mix(state.b), 6, box); drawField($('simR'), M.real, 6, box);
-  $('tagA').textContent = `${fmt(state.a)} Gg`; $('tagB').textContent = `${fmt(state.b)} Gg`;
-  $('bgText').textContent = `The simulated plumes are added to real 2021 data from ${s.lat.toFixed(2)}° N, ${(-s.lon).toFixed(2)}° W (${state.bg + 1} of ${M.sites.length}). Colors in all three maps go from −6 to +6 ppb.`;
 }
 function update() {
   $('ra').value = state.a; $('rb').value = state.b; $('oa').textContent = `${fmt(state.a)} Gg/yr`; $('ob').textContent = `${fmt(state.b)} Gg/yr`;
-  chart(); sims(); return verdict();
+  chart(); trial(M, state); return verdict();
 }
 window.__state = state; window.__update = update;
 let closing = null;
@@ -107,7 +102,6 @@ $('ra').oninput = e => { halt(); state.a = +e.target.value; update(); };
 $('rb').oninput = e => { halt(); state.b = +e.target.value; update(); };
 $('reset').onclick = () => { halt(); state.a = E.low; state.b = E.high; update(); };
 document.querySelectorAll('[name=reading]').forEach(r => { r.onchange = () => { halt(); state.reading = r.value; update(); }; });
-$('shuffle').onclick = () => { state.bg = (state.bg + 1) % M.sites.length; sims(); };
 $('close').onclick = () => {                                    // both rates move toward their geometric mean
   halt();
   const c = Math.sqrt(state.a * state.b) || (state.a + state.b) / 2, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -125,18 +119,15 @@ $('chart').addEventListener('pointerover', e => {
   tip.style.left = `${Math.max(120, Math.min(p.width - 120, q.left - p.left + 5))}px`; tip.style.top = `${q.top - p.top}px`; $('chart').append(tip);
 });
 $('chart').addEventListener('pointerleave', () => { tip?.remove(); tip = null; });
-update();
+places(E, M, ST, state, () => { chart(); trial(M, state); }); update();
 
 /* ---------------------------------------------------- why two estimates */
-const B = E.rebuilt, g = x => x / 1000, full = B.generation_hh6, width = x => `width:${100 * x / full}%`;
-const eq = (title, text, G, ox, e, cls, name) => { const o = (G - B.recovered) * ox; return `<div class="eq"><h3>${title}</h3><p>${text}</p><div class="bar" role="img" aria-label="${fmt(g(G))} Gg made, ${fmt(g(B.recovered))} collected, ${fmt(g(o))} oxidized, ${fmt(g(e))} emitted"><i class="rec" style="${width(B.recovered)}"></i><i style="${width(o)}"></i><i class="${cls}" style="${width(e)}"></i></div><div class="parts"><span><i class="rec"></i>Collected <b>${fmt(g(B.recovered))}</b></span><span><i></i>Oxidized in the soil cover <b>${fmt(g(o))}</b></span><span><i class="${cls}"></i>${name} <b>${fmt(g(e))} Gg</b></span></div></div>`; };
-$('budget').innerHTML = eq(`${fmt(g(full))} Gg made, based on the waste`, 'Equation HH-6 calculates methane from the decay of the buried waste, then subtracts what the wells collected.', full, B.ox6, B.hh6, 'hi', 'Emitted')
-  + eq(`${fmt(g(B.generation_hh8))} Gg made, based on the wells`, `Equation HH-8 starts from the gas the wells collected and assumes this is ${(E.ghgrp[2021].collection_efficiency * 100).toFixed(0)}% of all the methane made.`, B.generation_hh8, B.ox8, B.hh8, 'lo', 'Emitted, and reported');
-$('whyText').textContent = `Landfills can report either result. Both equations would give the same amount of methane made if the wells collected ${(B.efficiency_if_hh1_is_right * 100).toFixed(0)}% rather than ${(E.ghgrp[2021].collection_efficiency * 100).toFixed(0)}%. The oxidized shares, ${B.ox6 * 100}% and ${B.ox8 * 100}%, are not in the tables I used. I found them by matching both reported results.`;
+const g = x => x / 1000;
+drawCuts(E);
 
 /* ---------------------------------------------------- reproduction, findings, limits, trace */
 const P = E.reproduction.published, runs = E.reproduction.runs.filter(r => r.variant === 'published'), box = E.readings.box, shape = E.readings.shape;
-$('repro').innerHTML = `<div class="scroll"><table class="data"><tr><th>Year</th><th class="num">Published (Gg)</th><th class="num">My result</th><th class="num">Days</th><th class="num">EPA, two equations</th></tr>${runs.map(r => { const p = P[r.year], h = E.ghgrp[r.year]; return `<tr><td>${r.year}</td><td class="num">${p[0]} [${p[1]}–${p[2]}]</td><td class="num">${fmt(r.estimate)} [${fmt(r.lo)}–${fmt(r.hi)}]</td><td class="num">${p[3]} / ${r.days}</td><td class="num">${fmt(g(h.hh8))} / ${fmt(g(h.hh6))}</td></tr>`; }).join('')}</table></div><p class="note" style="text-align:left;margin-top:10px">Brackets show 95% intervals, calculated as in the paper. Days: published / mine.</p>`;
+$('repro').innerHTML = `<div class="scroll"><table class="data"><tr><th>Year</th><th class="num">Published (Gg)</th><th class="num">This analysis</th><th class="num">Days</th><th class="num">EPA, two equations</th></tr>${runs.map(r => { const p = P[r.year], h = E.ghgrp[r.year]; return `<tr><td>${r.year}</td><td class="num">${p[0]} [${p[1]}–${p[2]}]</td><td class="num">${fmt(r.estimate)} [${fmt(r.lo)}–${fmt(r.hi)}]</td><td class="num">${p[3]} / ${r.days}</td><td class="num">${fmt(g(h.hh8))} / ${fmt(g(h.hh6))}</td></tr>`; }).join('')}</table></div><p class="note" style="text-align:left;margin-top:10px">Brackets show 95% intervals, calculated as in the paper. Days: published / this analysis.</p>`;
 const gains = E.gains[2021], tie = r => { let a = E.low, b = E.high; const c = Math.sqrt(a * b); while (ratio(r.observed, r.full, E.rates, a, b, df) >= TIE) { a += (c - a) * .012; b -= (b - c) * .012; } return `${fmt(a, 0)} and ${fmt(b, 0)}`; };
 $('found').innerHTML = [
   `<b>The flux box gives a value even where there is no landfill.</b> This error is about ±${fmt(box.parts.persistent, 0)} Gg between places and stays similar over the years. It also changes by about ±${fmt(box.parts.yearly, 0)} Gg from year to year. The published interval does not include an error that affects the whole map.`,
@@ -155,7 +146,7 @@ const cons = shape.cases['Main analysis'].consistent, cb = box.cases['Main analy
 $('caveats').innerHTML = [
   `This test compares two rates. It does not give a new emission estimate. On its own, the flux box estimate fits any rate from ${fmt(cb[0], 0)} to ${fmt(cb[1], 0)} Gg (95%), so even 8.4 Gg is just inside. The largest plume I simulated was ${E.rates.at(-1)} Gg, so the upper end is extrapolated. The plume shape fits ${fmt(cons[0], 0)} to ${fmt(cons[1], 0)} Gg.`,
   `The plume shape method is exploratory. It fits a simulated plume similar to the ones I added in the trials, so it may look better here than it would with real landfill plumes. I also added it after I saw the flux box results, and I have only used it on this landfill.`,
-  `The EPA inventory has about 35 Gg/yr of methane from manure in this area. It is spread out, so all the other sources together add only ${fmt(E.inventory_signal)} Gg to the flux box in my simulation. This assumes the inventory has them in the right places.`,
+  `The EPA inventory has about 35 Gg/yr of methane from manure in this area. It is spread out, so all the other sources together add only ${fmt(E.inventory_signal)} Gg to the flux box in the simulation. This assumes the inventory has them in the right places.`,
   `The simulated plume uses one wind for the whole map and a constant emission rate. It assumes the satellite sees methane equally well at all heights. I scaled the ERA5 wind speeds to match HRRR on average, so the trials do not include an error shared by both. The wind speed rows above test this.`,
   `The 85 trials come from only 18 places, and the errors at each place are similar every year. So I count 18 independent places, not 85.`].map(t => `<li>${t}</li>`).join('');
 $('traceT').innerHTML = '<tr><th>Number</th><th>Comes from</th><th>Code</th><th>Stored in</th></tr>' + [
