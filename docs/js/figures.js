@@ -1,5 +1,5 @@
 // Figures used by both pages: the two landfill drawings, the map of places and the trial maps.
-import { drawField } from './maps.js';
+import { drawField } from './maps.js?v=bff54e67e4';
 const $ = id => document.getElementById(id), INK = '#15171a', PLUM = '#7b3f98';
 const fmt = (x, d = 1) => x.toFixed(d).replace('-', '−'), g = x => x / 1000;
 

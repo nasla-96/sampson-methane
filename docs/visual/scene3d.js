@@ -1,10 +1,10 @@
 // Two live 3D views: the landfill itself, and the satellite passing over the area.
 import * as THREE from 'three';
-import { OrbitControls } from './vendor/OrbitControls.js';
-import { colour } from '../js/maps.js';
+import { OrbitControls } from './vendor/OrbitControls.js?v=bff54e67e4';
+import { colour } from '../js/maps.js?v=bff54e67e4';
 
 const $ = id => document.getElementById(id), D = '../data/', KM_LAT = 111.2;
-const [G, S] = await Promise.all([fetch(D + 'scene.json'), fetch(D + 'soundings.json')].map(p => p.then(r => r.json())));
+const [G, S] = await Promise.all(['scene.json', 'soundings.json'].map(f => fetch(D + f + new URL(import.meta.url).search).then(r => r.json())));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tex = u => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, no));
 const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();

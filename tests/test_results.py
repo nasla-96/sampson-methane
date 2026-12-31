@@ -1,5 +1,7 @@
 """The committed numbers still follow from the committed code and data."""
 import json
+import subprocess
+import sys
 import numpy as np
 import pytest
 from landfill import ghgrp
@@ -47,3 +49,8 @@ def test_text_matches_the_results():
         t = (DATA.parent / f).read_text()
         for s in (f"in {c['correct']:.0%} of the trials", "about seven times more likely", "both EPA estimates were compatible"):
             assert s in t, (f, s)
+
+
+def test_page_files_carry_the_current_version_stamp():
+    r = subprocess.run([sys.executable, str(DATA.parent / "scripts/08_stamp.py"), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

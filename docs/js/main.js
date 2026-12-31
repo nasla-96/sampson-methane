@@ -1,9 +1,10 @@
-import { predict, moments, ratio, correct } from './evidence.js';
-import { drawCuts, places, trial } from './figures.js';
-import { drawField, scaleBar, marker, colour, Average, N } from './maps.js';
+import { predict, moments, ratio, correct } from './evidence.js?v=bff54e67e4';
+import { drawCuts, places, trial } from './figures.js?v=bff54e67e4';
+import { drawField, scaleBar, marker, colour, Average, N } from './maps.js?v=bff54e67e4';
 
 const $ = id => document.getElementById(id);
-const load = f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); });
+const V = new URL(import.meta.url).search;                        // version stamp, see scripts/08_stamp.py
+const load = f => fetch(f + V).then(r => { if (!r.ok) throw Error(f); return r.json(); });
 const fmt = (x, d = 1) => x.toFixed(d).replace('-', '−');
 // On github.io the repository is known from the address; elsewhere links point at the files beside docs/.
 const host = location.hostname.match(/^(.+)\.github\.io$/), repo = host && `https://github.com/${host[1]}/${location.pathname.split('/')[1]}`;

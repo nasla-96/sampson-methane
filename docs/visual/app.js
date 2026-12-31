@@ -1,11 +1,11 @@
-import { predict, moments, ratio, correct } from '../js/evidence.js';
-import { drawCuts, places, trial } from '../js/figures.js';
-import { drawField, marker, colour, Average, scaleBar } from '../js/maps.js';
+import { predict, moments, ratio, correct } from '../js/evidence.js?v=bff54e67e4';
+import { drawCuts, places, trial } from '../js/figures.js?v=bff54e67e4';
+import { drawField, marker, colour, Average, scaleBar } from '../js/maps.js?v=bff54e67e4';
 const $ = id => document.getElementById(id), D = '../data/';
 const fmt = (x, d = 1) => x.toFixed(d).replace('-', '−'), g = x => x / 1000;
 const host = location.hostname.match(/^(.+)\.github\.io$/), repo = host && `https://github.com/${host[1]}/${location.pathname.split('/')[1]}`;
 document.querySelectorAll('[data-repo]').forEach(a => { const p = a.dataset.repo; a.href = repo ? (p ? `${repo}/blob/main/${p}` : repo) : `../../${p || 'README.md'}`; });
-const [E, M, S, ST] = await Promise.all(['evidence', 'maps', 'soundings', 'states'].map(f => fetch(`${D}${f}.json`).then(r => r.json())));
+const [E, M, S, ST] = await Promise.all(['evidence', 'maps', 'soundings', 'states'].map(f => fetch(`${D}${f}.json${new URL(import.meta.url).search}`).then(r => r.json())));
 const INK = '#15171a', GREY = '#767c85', PLUM = '#7b3f98';
 const say = (cv, t) => { cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', t); };
 

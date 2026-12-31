@@ -46,6 +46,7 @@ Everything is public and needs no account. Scripts read only the byte ranges the
 | `05_evidence.py` | Likelihood ratios, matched share, sensitivity |
 | `06_site_data.py` | Files both pages read |
 | `07_scene_data.py` | Elevation, aerial images, hourly winds and state outlines for the visual page |
+| `08_stamp.py` | Version stamp on the page files; run it after any change in `docs/` |
 
 The scripts were run on a 192-core machine and use up to 96 processes; lower the `Pool` sizes on a smaller one. `02_winds.py hrrr` transfers a few hundred GB in total.
 
