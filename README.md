@@ -4,7 +4,14 @@ For 2021, the Sampson County landfill in North Carolina reported 8.4 Gg of metha
 
 **Result.** The data fit 37.8 Gg better. With the published method, the odds are about 7 to 1. When I use the full shape of the plume, they are more than 100 to 1. If the two rates are moved closer together, the published method can no longer separate them at about 13 and 28 Gg.
 
-The interactive page is in `docs/`. To view it on your computer, run `python -m http.server` and open `/docs/`.
+[![The visual page, with a 3D view of the landfill and a satellite pass](docs/img/preview.png)](https://nasla-96.github.io/sampson-methane/visual/)
+
+There are two pages with the same data and results:
+
+- [Visual page](https://nasla-96.github.io/sampson-methane/visual/): 3D views, maps and charts
+- [Short page](https://nasla-96.github.io/sampson-methane/): the main result with less detail
+
+To view them on your computer, run `python -m http.server` and open `/docs/visual/` or `/docs/`.
 
 ## What is repeated and what is new
 
@@ -24,7 +31,8 @@ The new part is a test with known answers. I added simulated plumes to real sate
     pip install -r requirements.txt
     python scripts/check_headline.py     # the 2021 estimate, from soundings in data/
     pytest                               # physics, reproduction, evidence
-    python tests/check_page.py           # page against Python (needs: playwright install chromium)
+    python tests/check_page.py           # short page against Python (needs: playwright install chromium)
+    python tests/check_visual.py         # visual page
 
 ## Rebuild from the archives
 
@@ -38,7 +46,8 @@ Everything is public and needs no account. Scripts read only the byte ranges the
 | `03_reproduce.py` | Comparison with the published estimates |
 | `04_recovery.py` | The recovery experiment |
 | `05_evidence.py` | Odds, matched share, sensitivity |
-| `06_site_data.py` | Files the page reads |
+| `06_site_data.py` | Files both pages read |
+| `07_scene_data.py` | Elevation, aerial images, hourly winds and state outlines for the visual page |
 
 The scripts were run on a 192-core machine and use up to 96 processes; lower the `Pool` sizes on a smaller one. `02_winds.py hrrr` transfers a few hundred GB in total.
 
@@ -51,4 +60,4 @@ The scripts were run on a 192-core machine and use up to 96 processes; lower the
 
 ## Data
 
-Blended TROPOMI+GOSAT ([Balasus et al. 2023](https://doi.org/10.5194/amt-16-3787-2023); contains modified Copernicus Sentinel-5P data), NOAA HRRR, ERA5 via ARCO-ERA5 (Copernicus Climate Change Service), EPA GHGRP, gridded EPA inventory ([Maasakkers et al. 2023](https://doi.org/10.1021/acs.est.3c05138)), USGS National Map imagery.
+Blended TROPOMI+GOSAT ([Balasus et al. 2023](https://doi.org/10.5194/amt-16-3787-2023); contains modified Copernicus Sentinel-5P data), NOAA HRRR, ERA5 via ARCO-ERA5 (Copernicus Climate Change Service), EPA GHGRP, gridded EPA inventory ([Maasakkers et al. 2023](https://doi.org/10.1021/acs.est.3c05138)), USGS National Map imagery and elevation, US Census state outlines. The 3D views use [three.js](https://threejs.org) (MIT license).

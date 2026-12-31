@@ -11,5 +11,7 @@ h5py
 netCDF4
 numcodecs
 eccodes
+pyshp
+pillow
 # only for tests/check_page.py
 playwright
