@@ -42,7 +42,8 @@ def test_evidence_ratio():
 def test_text_matches_the_results():
     c = json.loads((DATA / "evidence.json").read_text())["readings"]["box"]["cases"]["Main analysis"]
     lo, hi = c["consistent"]
+    assert round(c["ratio"]) == 7 and lo < 8.4 < 37.8 < hi
     for f in ("README.md", "docs/index.html", "docs/visual/app.js"):
         t = (DATA.parent / f).read_text()
-        for s in (f"in {c['correct']:.0%} of the trials", f"about {c['ratio']:.0f} times more likely", f"about {lo:.0f} to {hi:.0f} Gg"):
+        for s in (f"in {c['correct']:.0%} of the trials", "about seven times more likely", "both EPA estimates were compatible"):
             assert s in t, (f, s)

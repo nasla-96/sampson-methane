@@ -85,7 +85,7 @@ function verdict() {
   const cr = R.cases['Main analysis'].consistent, pub0 = E.reproduction.published[2021];
   $('vword').textContent = odds < TIE ? 'Too close to tell' : `${fmt(w)} Gg fits better`;
   $('vtext').textContent = (odds < TIE ? `One rate is only ${shown} more likely than the other. I count anything below 3 as a tie.`
-    : `The 2021 data are ${shown} more likely with ${fmt(w)} Gg than with ${fmt(w === a ? b : a)} Gg. On its own, this estimate fits any rate from ${fmt(cr[0], 0)} to ${fmt(cr[1], 0)} Gg, so the actual rate is still uncertain.`)
+    : `The 2021 data are ${shown} more likely with ${fmt(w)} Gg than with ${fmt(w === a ? b : a)} Gg. On its own, this estimate fits any rate from ${fmt(cr[0], 0)} Gg up to ${E.rates.at(-1)} Gg, the largest I simulated, so the actual rate is still uncertain.`)
     + (state.reading === 'shape' ? ' This method is exploratory: it fits a plume similar to the ones I added in the trials, and I added it after I saw the flux box result.' : '');
   $('stats').innerHTML = `<div><b>${fmt(R.observed)} Gg/yr</b><span>my estimate for 2021${state.reading === 'box' ? `. The published one is ${pub0[0]}, with a 95% interval of ${pub0[1]}–${pub0[2]}` : ' with this method'}</span></div><div><b>${fmt(R.cases['Main analysis'].spread)} Gg/yr</b><span>spread (1 sd) of the estimates at the test places with no plume added. This is a different error from the published interval</span></div><div><b>${Math.round(pc * 100)}%</b><span>of the trials pick the correct rate. Guessing would give 50%</span></div>`;
   return odds;
