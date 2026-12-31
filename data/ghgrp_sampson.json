@@ -1,0 +1,52 @@
+{
+ "2019": {
+  "reported": 11018.16,
+  "hh6": 29432.38,
+  "hh8": 11018.16,
+  "hh7": 26701.2,
+  "recovered_hh4": 15003.87,
+  "collection_efficiency": 0.51,
+  "modeled_generation_hh1": 47684.22,
+  "wells": 168
+ },
+ "2020": {
+  "reported": 8170.28,
+  "hh6": 32403.31,
+  "hh8": 8170.28,
+  "hh7": 23074.64,
+  "recovered_hh4": 14763.5,
+  "collection_efficiency": 0.58,
+  "modeled_generation_hh1": 50751.58,
+  "wells": 168
+ },
+ "2021": {
+  "reported": 8399.9,
+  "hh6": 37802.12,
+  "hh8": 8399.9,
+  "hh7": 20528.85,
+  "recovered_hh4": 11739.35,
+  "collection_efficiency": 0.553,
+  "modeled_generation_hh1": 53633.88,
+  "wells": 177
+ },
+ "2022": {
+  "reported": 7202.0,
+  "hh6": 40041.37,
+  "hh8": 7202.0,
+  "hh7": 16179.64,
+  "recovered_hh4": 12131.95,
+  "collection_efficiency": 0.642207,
+  "modeled_generation_hh1": 56487.56,
+  "wells": 187
+ },
+ "2023": {
+  "reported": 6602.78,
+  "hh6": 38452.66,
+  "hh8": 6602.78,
+  "hh7": 23556.23,
+  "recovered_hh4": 17604.61,
+  "collection_efficiency": 0.696049,
+  "modeled_generation_hh1": 60134.18,
+  "wells": 253
+ }
+}

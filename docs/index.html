@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing two methane estimates for one landfill</title>
+<meta name="description" content="A test with TROPOMI satellite data over the Sampson County landfill, 2021.">
+<link rel="icon" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="wordmark" href="#top">Sampson 2021</a>
+  <nav aria-label="Sections"><a href="#test">Test the rates</a><a href="#why">Why two estimates</a><a href="#how">How it works</a><a href="#limits">Limits</a><a href="#trace">Data and code</a></nav>
+  <a class="navcode" data-repo="">Code</a>
+</div></header>
+
+<main id="top">
+<section class="wrap hero">
+  <h1>Testing two methane estimates for one landfill</h1>
+  <p class="byline" id="byline">Nasla Saleem · Iowa State University</p>
+  <p class="blurb">For 2021, Sampson County Disposal in North Carolina reported <b class="lo">8.4 Gg</b> of methane to the EPA. A second equation in the same report gives <b class="hi">37.8 Gg</b>. The TROPOMI satellite has usable data over the landfill on 123 days that year. I used those data to test which number fits better.</p>
+  <p class="answer">The data fit 37.8 better. With the published method, the odds are about 7 to 1. When I use the full shape of the plume, they are more than 100 to 1. <a href="#test">Try it with other rates</a>.</p>
+
+  <div class="pair">
+    <figure>
+      <div class="stage"><canvas id="day" width="720" height="720" role="img" aria-label="Satellite footprints of the selected day over the landfill"></canvas><span class="tag" id="dayTag"></span></div>
+      <figcaption><b>One day.</b> Each tile is one satellite measurement, 5.5 × 7 km at best. Purple means more methane than that day's median. Green means less.</figcaption>
+    </figure>
+    <figure>
+      <div class="stage"><canvas id="avg" width="720" height="720" role="img" aria-label="Running average of all soundings, turned so the wind blows to the right"></canvas><span class="tag" id="avgTag"></span></div>
+      <figcaption><b>The average.</b> Each day is turned so the wind blows to the right. The plume from the landfill shows up in purple.</figcaption>
+    </figure>
+  </div>
+  <div class="scrub">
+    <button class="btn" id="play" type="button">Replay 2021</button>
+    <input type="range" id="dayRange" min="0" value="0" aria-label="Day of 2021">
+    <div class="keys"><span><i class="ramp"></i><span id="rampDay">−30 to +30 ppb, one day</span></span><span><i class="ramp"></i>−6 to +6 ppb, average</span></div>
+  </div>
+</section>
+
+<section class="wrap sec" id="test">
+  <div class="task-head"><h2>Compare two rates</h2>
+  <p class="lede">I added simulated plumes of known size to real satellite data at 18 places with no large methane source nearby. Then I estimated the rate at each place. Each dot is one place in one year.</p></div>
+
+  <div class="tool">
+    <div class="panel">
+      <div class="field"><label for="ra"><i class="sw lo"></i>Rate A</label><output id="oa"></output><input id="ra" class="lo" type="range" min="0" max="60" step="0.1"></div>
+      <div class="field"><label for="rb"><i class="sw hi"></i>Rate B</label><output id="ob"></output><input id="rb" class="hi" type="range" min="0" max="60" step="0.1"></div>
+      <div class="row"><button class="btn small" id="close" type="button">Move them together until it is a tie</button><button class="btn ghost small" id="reset" type="button">Back to 8.4 and 37.8</button></div>
+      <fieldset><legend>How the rate is estimated</legend>
+        <label class="opt"><input type="radio" name="reading" value="box" checked><span><b>Flux box</b> The published method. It uses the methane in a box downwind of the landfill.</span></label>
+        <label class="opt"><input type="radio" name="reading" value="shape"><span><b>Plume shape</b> It fits a simulated plume to the whole map.</span></label>
+      </fieldset>
+    </div>
+
+    <div class="result">
+      <div class="verdict" id="verdict" aria-live="polite"><div class="vword" id="vword"></div><p id="vtext"></p></div>
+      <div id="chart" class="chart"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+
+  <div class="trio">
+    <figure><div class="stage"><canvas id="simA" width="488" height="488"></canvas><span class="tag" id="tagA"></span></div><figcaption><i class="sw lo"></i>Simulated at rate A</figcaption></figure>
+    <figure class="real"><div class="stage"><canvas id="simR" width="488" height="488"></canvas><span class="tag">Real, 2021</span></div><figcaption>Real data at Sampson</figcaption></figure>
+    <figure><div class="stage"><canvas id="simB" width="488" height="488"></canvas><span class="tag" id="tagB"></span></div><figcaption><i class="sw hi"></i>Simulated at rate B</figcaption></figure>
+  </div>
+  <p class="note"><button class="btn ghost small" id="shuffle" type="button">Try another background</button> <span id="bgText"></span></p>
+</section>
+
+<section class="wrap sec" id="why">
+  <div class="task-head"><h2>Why the two estimates differ</h2>
+  <p class="lede">Both use the same measured number: the wells collected 11.7 Gg of methane. They differ in how much methane the landfill made.</p></div>
+  <div class="why">
+    <figure class="photo"><img src="img/landfill.jpg" width="1000" height="985" alt="Aerial image of the Sampson County landfill, with farm fields and hog barns around it" loading="lazy"><figcaption>The landfill and its surroundings, about 4.7 km across. The long white roofs are livestock barns. USGS National Map imagery.</figcaption></figure>
+    <div id="budget" class="budget"></div>
+  </div>
+  <p class="note" id="whyText"></p>
+</section>
+
+<section class="wrap sec" id="how">
+  <div class="task-head"><h2>How the test works</h2>
+  <p class="lede">I first repeated the published result. Then I tested the same method on cases where I know the answer.</p></div>
+  <div class="steps">
+    <div class="card"><span class="k">1 · Repeat</span><b>Published method</b><p>Turn each day of data by the HRRR wind, average the days, and calculate the emission rate. This is the method of Balasus et al. (2025).</p><a data-repo="landfill/oversample.py">oversample.py</a></div>
+    <div class="card"><span class="k">2 · Simulate</span><b>A plume of known size</b><p>The model releases methane every minute and moves it with ERA5 winds. It then calculates what the satellite would measure in each tile.</p><a data-repo="landfill/plume.py">plume.py</a></div>
+    <div class="card"><span class="k">3 · Add</span><b>Real data, no landfill</b><p>I added the plume to real data at 18 places with no reported source above 1 Gg/yr within 30 km. For 2019 to 2023, this gives 85 trials. The estimate uses a different wind record (HRRR) than the plume (ERA5).</p><a data-repo="scripts/04_recovery.py">04_recovery.py</a></div>
+    <div class="card"><span class="k">4 · Compare</span><b>Two rates</b><p>The trials show what the method gives for each true rate. I then calculate which rate makes the real 2021 value more likely, and by how much.</p><a data-repo="landfill/evidence.py">evidence.py</a></div>
+  </div>
+  <div class="twocol">
+    <div><h3>My numbers match the published ones</h3><div id="repro"></div></div>
+    <div><h3>What the trials showed</h3><ul class="found" id="found"></ul></div>
+  </div>
+</section>
+
+<section class="wrap sec" id="limits">
+  <div class="task-head"><h2>Limits</h2>
+  <p class="lede">The odds for 37.8 over 8.4 Gg when I change one choice at a time.</p></div>
+  <div id="sens"></div>
+  <ul class="found narrow" id="caveats"></ul>
+</section>
+
+<section class="wrap sec" id="trace">
+  <div class="task-head"><h2>Data and code</h2><p class="lede">Where each number comes from.</p></div>
+  <div class="scroll"><table class="data" id="traceT"></table></div>
+  <pre class="code"><code>pip install -r requirements.txt
+python scripts/check_headline.py   # 34.2 [29.1–39.0] Gg/yr from the committed soundings
+pytest                             # physics, reproduction and evidence checks</code></pre>
+</section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <p>The satellite method and the published estimates are from <a href="https://doi.org/10.1088/1748-9326/ada2b1">Balasus, Jacob, Maxemin, Jenks, Nesser, Maasakkers, Cusworth, Scarpelli, Varon and Wang (2025)</a>. <a href="https://doi.org/10.5194/acp-24-5069-2024">Nesser et al. (2024)</a> found 25 (23–29) Gg for Sampson in 2019, using TROPOMI data for the whole country. The test with simulated plumes is my own work, and so are any errors in it.</p>
+  <p>Data: <a href="https://registry.opendata.aws/blended-tropomi-gosat-methane/">blended TROPOMI+GOSAT</a> (<a href="https://doi.org/10.5194/amt-16-3787-2023">Balasus et al. 2023</a>; contains modified Copernicus Sentinel-5P data), <a href="https://registry.opendata.aws/noaa-hrrr-pds/">NOAA HRRR</a>, ERA5 (Copernicus Climate Change Service, via Google ARCO-ERA5), <a href="https://www.epa.gov/ghgreporting">EPA GHGRP</a>, <a href="https://doi.org/10.1021/acs.est.3c05138">gridded EPA inventory</a>, USGS National Map imagery.</p>
+</div></footer>
+<script type="module" src="js/main.js"></script>
+</body></html>

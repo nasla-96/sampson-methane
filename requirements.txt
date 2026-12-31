@@ -1,0 +1,15 @@
+numpy
+scipy
+shapely
+numba
+pytest
+# only to rebuild from the original archives (scripts 00-06)
+requests
+xarray
+h5netcdf
+h5py
+netCDF4
+numcodecs
+eccodes
+# only for tests/check_page.py
+playwright
